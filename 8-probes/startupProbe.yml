@@ -1,0 +1,16 @@
+
+# Checks if app has finished starting. While startup probe is running, liveness and readiness probes are disabled. Protects slow-starting apps.
+# Without startupProbe:
+# Slow app still starting → livenessProbe fails → restart loop ❌
+
+# With startupProbe:
+# Slow app still starting → startupProbe running → liveness paused ✅
+# App finishes starting  → startupProbe passes → liveness takes over ✅
+
+
+startupProbe:
+      httpGet:
+        path: /health
+        port: 8080
+      failureThreshold: 30     # allow 30 * 10s = 5 min to start
+      periodSeconds: 10

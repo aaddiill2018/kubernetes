@@ -1,0 +1,50 @@
+# Taint       → mark a node to REPEL pods
+# Toleration  → allow a pod to IGNORE a taint
+
+# Node with taint → repels all pods
+# Pod with toleration → can still be scheduled on tainted node
+
+# # syntax: key=value:effect
+# kubectl taint node local-k8s-ingress-worker gpu=true:NoSchedule   #NoSchedule(New pods won't be scheduled (existing pods stay)), PreferNoSchedule(Try not to schedule (soft version)), NoExecute(New pods won't schedule + existing pods evicted)
+
+# # remove taint
+# kubectl taint node local-k8s-ingress-worker gpu=true:NoSchedule-
+
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: gpu-pod
+spec:
+  tolerations:
+  - key: "gpu"
+    operator: "Equal"
+    value: "true"
+    effect: "NoSchedule"       # tolerate this taint
+  containers:
+  - name: myapp
+    image: nginx
+
+
+# Toleration operators
+
+# # Equal - key AND value must match
+# - key: "gpu"
+#   operator: "Equal"
+#   value: "true"
+#   effect: "NoSchedule"
+
+# # Exists - only key needs to match
+# - key: "gpu"
+#   operator: "Exists"
+#   effect: "NoSchedule"
+
+# # Tolerate ALL taints
+# - operator: "Exists"           # no key = match everything
+
+# NoExecute with tolerationSeconds
+# tolerations:
+# - key: "node.kubernetes.io/not-ready"
+#   operator: "Exists"
+#   effect: "NoExecute"
+#   tolerationSeconds: 300       # stay on node for 300s then evicted

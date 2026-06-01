@@ -1,0 +1,52 @@
+# initialDelaySeconds: 10   # wait before first probe
+# periodSeconds: 5          # how often to probe
+# timeoutSeconds: 2         # probe timeout
+# failureThreshold: 3       # failures before action
+# successThreshold: 1       # successes to become healthy
+
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: full-probes-pod
+spec:
+  containers:
+  - name: myapp
+    image: coolgourav147/nginx-custom
+    ports:
+    - containerPort: 80
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "200m"
+        memory: "256Mi"
+
+    # startup: wait for app to start (max 5 min)
+    startupProbe:
+      httpGet:
+        path: /health
+        port: 80
+      failureThreshold: 30
+      periodSeconds: 10
+
+    # liveness: is app alive?
+    livenessProbe:
+      httpGet:
+        path: /health
+        port: 80
+      initialDelaySeconds: 0   # startup probe handles delay
+      periodSeconds: 10
+      timeoutSeconds: 3
+      failureThreshold: 3
+
+    # readiness: is app ready for traffic?
+    readinessProbe:
+      httpGet:
+        path: /ready
+        port: 80
+      initialDelaySeconds: 0
+      periodSeconds: 5
+      failureThreshold: 3
+      successThreshold: 2

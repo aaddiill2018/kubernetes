@@ -1,0 +1,51 @@
+What is a CRD?
+Built-in K8s resources:
+kubectl get pods
+kubectl get deployments
+kubectl get services
+
+CRD = YOU define your OWN resource:
+kubectl get databases
+kubectl get backups
+kubectl get myapps          ← your custom resource!
+
+CRDs extend the Kubernetes API with your own resource types.
+
+How it works
+
+CRD          → defines the schema (what fields are allowed)
+CR           → actual instance of that custom resource
+Controller   → watches CR and does something (the brain)
+Operator     → CRD + CR + Controller together
+
+You define:   CRD (Database schema)
+You create:   CR  (Database instance)
+Controller:   sees CR → creates actual DB pod/service
+
+CRD without a controller is just data. Controller acts on it.s
+CR created  → Controller sees it → Creates pods/services
+CR updated  → Controller sees it → Updates pods/services
+CR deleted  → Controller sees it → Deletes pods/services
+
+Operator Pattern
+Operator = CRD + Controller packaged together.
+Famous Operators:
+Prometheus Operator  → manages Prometheus instances
+cert-manager         → manages TLS certificates
+ArgoCD               → manages GitOps deployments
+Kafka Operator       → manages Kafka clusters
+MySQL Operator       → manages MySQL clusters
+
+
+# install cert-manager operator
+helm repo add jetstack https://charts.jetstack.io
+helm install cert-manager jetstack/cert-manager \
+  --namespace cert-manager \
+  --create-namespace \
+  --set installCRDs=true
+
+# cert-manager installs these CRDs:
+kubectl get crd | grep cert-manager
+# certificates.cert-manager.io
+# issuers.cert-manager.io
+# clusterissuers.cert-manager.io

@@ -1,0 +1,70 @@
+
+
+What is a Network Policy?
+By default in Kubernetes:
+
+Every pod can talk to every pod ❌ (not secure)
+
+With Network Policy:
+Only allowed pods can communicate ✅ (secure)
+
+Think of it as a firewall for pods.
+
+
+# Kind uses kindnet by default which does NOT support NetworkPolicy
+# Install Calico instead
+
+
+
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+networking:
+  disableDefaultCNI: true      # disable kindnet
+  podSubnet: "192.168.0.0/16"  # required for calico
+nodes:
+  - role: control-plane
+    extraPortMappings:
+    - containerPort: 80
+      hostPort: 80
+    - containerPort: 443
+      hostPort: 443
+  - role: worker
+  - role: worker
+
+
+
+
+# install calico
+kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.26.0/manifests/calico.yaml
+
+
+Default Allow All (no policy = allow everything)
+pod-a → pod-b ✅
+pod-a → pod-c ✅
+pod-b → pod-c ✅
+
+
+
+# all pods in namespace
+podSelector: {}
+
+# specific pods
+podSelector:
+  matchLabels:
+    app: frontend
+
+# specific namespace
+namespaceSelector:
+  matchLabels:
+    name: production
+
+# IP range
+ipBlock:
+  cidr: 192.168.0.0/16
+
+
+1. Always allow DNS egress (port 53) when blocking egress
+2. Policies are additive — multiple policies = union of all rules
+3. No policy on a pod = allow all traffic
+4. podSelector: {} = targets ALL pods in namespace
+5. Test with kubectl exec curl before and after applying

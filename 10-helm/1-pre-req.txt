@@ -1,0 +1,124 @@
+Without Helm:
+kubectl apply -f deployment.yml
+kubectl apply -f service.yml
+kubectl apply -f ingress.yml
+kubectl apply -f configmap.yml
+kubectl apply -f secret.yml    → manage all separately ❌
+
+With Helm:
+helm install my-app ./my-chart → one command installs everything ✅
+
+Helm is like apt/yum for Kubernetes — packages K8s resources into a Chart.
+
+
+Core Concepts
+
+
+Chart      → package of K8s manifests (like a deb/rpm package)
+Release    → installed instance of a chart
+Repository → collection of charts (like apt repo)
+Values     → configuration for a chart
+
+
+# macOS
+brew install helm
+
+# Linux
+curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+
+# verify
+helm version
+
+
+# add a repo
+helm repo add bitnami https://charts.bitnami.com/bitnami
+helm repo add stable https://charts.helm.sh/stable
+helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+
+# list repos
+helm repo list
+
+# update repos (like apt update)
+helm repo update
+
+# remove repo
+helm repo remove bitnami
+
+# search in added repos
+helm search repo nginx
+helm search repo bitnami/mysql
+
+# search on artifacthub.io
+helm search hub wordpress
+
+# basic install
+helm install my-release bitnami/nginx
+
+# install with custom values
+helm install my-release bitnami/nginx \
+  --set service.type=NodePort \
+  --set replicaCount=3
+
+# install with values file
+helm install my-release bitnami/nginx \
+  --values my-values.yml
+
+# install in specific namespace
+helm install my-release bitnami/nginx \
+  --namespace my-namespace \
+  --create-namespace
+
+# install specific version
+helm install my-release bitnami/nginx \
+  --version 13.2.0
+
+# dry run (see what will be installed)
+helm install my-release bitnami/nginx \
+  --dry-run \
+  --debug
+
+
+  # list all releases
+helm list
+helm list --all-namespaces
+
+# status of release
+helm status my-release
+
+# upgrade release
+helm upgrade my-release bitnami/nginx \
+  --set replicaCount=5
+
+# upgrade or install if not exists
+helm upgrade --install my-release bitnami/nginx
+
+# rollback to previous version
+helm rollback my-release
+
+# rollback to specific revision
+helm rollback my-release 2
+
+# history of release
+helm history my-release
+
+# uninstall
+helm uninstall my-release
+
+# show chart info
+helm show chart bitnami/nginx
+
+# show default values
+helm show values bitnami/nginx
+
+# show all info
+helm show all bitnami/nginx
+
+# download chart locally
+helm pull bitnami/nginx
+
+# download and extract
+helm pull bitnami/nginx --untar
+
+
+
+https://jhooq.com/getting-start-with-helm-chart/

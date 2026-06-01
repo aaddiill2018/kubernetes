@@ -1,0 +1,23 @@
+
+#Mounts a directory from the node into the pod.
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hostpath-pod
+spec:
+  containers:
+  - name: myapp
+    image: nginx
+    volumeMounts:
+    - name: host-vol
+      mountPath: /data
+
+  volumes:
+  - name: host-vol
+    hostPath:
+      path: /tmp/mydata       # node's directory
+      type: DirectoryOrCreate # creates if not exists other types are Directory, File, FileOrCreate
+
+
+      #Not recommended for production — tied to specific node

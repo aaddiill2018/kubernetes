@@ -1,0 +1,16 @@
+#Connects a ServiceAccount to a Role — within a namespace.
+
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: my-app-rolebinding
+  namespace: default
+subjects:                         # WHO
+- kind: ServiceAccount
+  name: my-app-sa                 # SA name
+  namespace: default
+roleRef:                          # WHAT
+  kind: Role
+  name: app-role                # role name
+  apiGroup: rbac.authorization.k8s.io

@@ -1,0 +1,14 @@
+# first label your node
+# kubectl label node worker-1 disktype=ssd
+
+# then use nodeSelector
+apiVersion: v1
+kind: Pod
+metadata:
+  name: my-pod
+spec:
+  nodeSelector:
+    disktype: ssd              # only run on nodes with this label
+  containers:
+  - name: myapp
+    image: nginx

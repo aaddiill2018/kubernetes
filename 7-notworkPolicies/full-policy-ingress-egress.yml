@@ -1,0 +1,35 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: backend-policy
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: backend
+  policyTypes:
+  - Ingress
+  - Egress
+
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: frontend        # only frontend can call backend
+    ports:
+    - port: 8080
+
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: database        # backend can only call database
+    ports:
+    - port: 5432
+  - to:                        # allow DNS always!
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+    ports:
+    - port: 53
+      protocol: UDP

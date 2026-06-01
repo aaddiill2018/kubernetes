@@ -1,0 +1,21 @@
+Kubernetes has no way to know if your app is truly healthy just because the container is running. Probes solve this:
+
+
+Without probes:
+Container running = K8s thinks all is fine ❌
+App crashed inside = still gets traffic ❌
+
+With probes:
+Container running + probe passing = healthy ✅
+App crashed inside = probe fails = no traffic ✅
+
+3 Types of Probes
+livenessProbe   → is the app alive?     (restart if failing)
+readinessProbe  → is the app ready?     (remove from service if failing)
+startupProbe    → has the app started?  (protect slow starting apps)
+
+Probe Mechanisms (how to check)
+httpGet    → HTTP request → 200-399 = success
+tcpSocket  → TCP connection → connected = success
+exec       → run command → exit code 0 = success
+grpc       → gRPC health check → status SERVING = success

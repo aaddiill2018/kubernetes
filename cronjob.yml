@@ -1,0 +1,43 @@
+
+
+#Runs a Job on a schedule — like Linux cron.
+
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: my-cronjob
+spec:
+  schedule: "*/5 * * * *"      # every 5 minutes
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: my-job
+            image: busybox
+            command: ["echo", "Running scheduled task"]
+          restartPolicy: OnFailure
+
+
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: advanced-cronjob
+spec:
+  schedule: "0 2 * * *"           # every day at 2am
+  concurrencyPolicy: Forbid        # don't run if previous still running.   ---  Allow, Forbid, Replace
+  successfulJobsHistoryLimit: 3    # keep last 3 successful jobs
+  failedJobsHistoryLimit: 1        # keep last 1 failed job
+  startingDeadlineSeconds: 60      # skip if missed by 60 seconds
+  suspend: false                   # set true to pause cronjob
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          containers:
+          - name: backup
+            image: busybox
+            command: ["sh", "-c", "echo backing up database..."]
+          restartPolicy: OnFailure

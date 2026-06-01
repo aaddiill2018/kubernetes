@@ -1,0 +1,10 @@
+#Use ClusterRole for: nodes, namespaces, persistentvolumes — resources that don't belong to a namespace
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cluster-pod-reader   # no namespace!
+rules:
+- apiGroups: [""]
+  resources: ["pods", "nodes", "namespaces"]
+  verbs: ["get", "list", "watch"]

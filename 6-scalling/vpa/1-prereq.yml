@@ -1,0 +1,41 @@
+Automatically adjusts CPU and Memory requests/limits for pods.
+
+Without VPA:  requests: cpu 100m  (hardcoded, may be wrong)
+With VPA:     requests: cpu 250m  (VPA sets it based on actual usage)
+
+
+# clone VPA repo
+git clone https://github.com/kubernetes/autoscaler.git
+cd autoscaler/vertical-pod-autoscaler
+
+# install VPA components
+./hack/vpa-up.sh
+
+# verify
+kubectl get pods -n kube-system | grep vpa
+# vpa-admission-controller
+# vpa-recommender
+# vpa-updater
+
+
+⚠️  Don't use both on CPU/Memory at same time — they conflict!
+
+✅  Safe combination:
+    HPA → scale on custom metrics (requests per second)
+    VPA → scale on CPU/Memory
+
+Too many requests?    → HPA  (add more pods)
+Pod needs more RAM?   → VPA  (give pod more memory)
+Nodes are full?       → CA   (add more nodes)
+
+Best production setup:
+CA + HPA = auto everything ✅
+
+User traffic spikes
+→ HPA adds pods
+→ Nodes get full
+→ CA adds new node
+→ HPA puts pods on new node
+→ Traffic drops
+→ HPA removes pods
+→ CA removes empty node

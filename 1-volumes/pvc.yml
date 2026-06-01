@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: my-pvc
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 500Mi          # request 500Mi from PV
+
+
+      #Pending   → looking for matching PV
+      #Bound     → successfully matched to PV ✅
+      #Lost      → PV was deleted, PVC lost its storage ❌

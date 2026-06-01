@@ -1,0 +1,20 @@
+
+Kubernetes scheduler decides which node a pod runs on.Pod created → Scheduler finds best node → Pod assigned to node
+
+You can influence this decision using:
+nodeSelector      → simple node selection
+nodeName          → force specific node
+Affinity          → flexible rules (preferred/required)
+Taints/Tolerations → repel pods from nodes
+TopologySpread    → spread pods evenly
+
+
+Decision Flow
+
+Need simple label match?          → nodeSelector
+Need complex expressions?         → nodeAffinity
+Need to co-locate with other pod? → podAffinity
+Need to spread pods apart?        → podAntiAffinity
+Need to dedicate nodes?           → Taints + Tolerations
+Need even zone distribution?      → TopologySpreadConstraints
+Need critical pods to preempt?    → PriorityClass

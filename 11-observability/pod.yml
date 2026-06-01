@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: my-app
+  annotations:
+    prometheus.io/scrape: "true"    # tell prometheus to scrape
+    prometheus.io/port: "8080"      # port to scrape
+    prometheus.io/path: "/metrics"  # path to scrape
+spec:
+  containers:
+  - name: my-app
+    image: my-app:latest
+    ports:
+    - containerPort: 8080

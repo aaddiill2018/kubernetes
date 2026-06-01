@@ -1,0 +1,10 @@
+#ServiceAccount  →  WHO is making the request
+#Role            →  WHAT actions are allowed
+#RoleBinding     →  CONNECTS who to what
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: my-app-sa
+  namespace: default
+automountServiceAccountToken: false 

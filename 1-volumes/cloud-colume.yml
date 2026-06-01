@@ -1,0 +1,22 @@
+# AWS EBS
+volumes:
+- name: aws-vol
+  awsElasticBlockStore:
+    volumeID: vol-0123456789
+    fsType: ext4
+
+# GCP Persistent Disk
+volumes:
+- name: gcp-vol
+  gcePersistentDisk:
+    pdName: my-disk
+    fsType: ext4
+
+# Azure Disk
+volumes:
+- name: azure-vol
+  azureDisk:
+    diskName: my-disk
+    diskURI: /subscriptions/...
+
+    

@@ -1,0 +1,74 @@
+
+#internet  ──▶  frontend  ──▶  backend  ──▶  database
+#               (port 80)      (port 8080)    (port 5432)
+
+
+# Policy 1: frontend accepts from internet only
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: frontend-policy
+spec:
+  podSelector:
+    matchLabels:
+      app: frontend
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - {}                         # allow from everywhere (internet)
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: backend         # can only talk to backend
+    ports:
+    - port: 8080
+
+---
+# Policy 2: backend accepts from frontend only
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: backend-policy
+spec:
+  podSelector:
+    matchLabels:
+      app: backend
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: frontend        # only from frontend
+    ports:
+    - port: 8080
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: database        # only to database
+    ports:
+    - port: 5432
+
+---
+# Policy 3: database accepts from backend only
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: database-policy
+spec:
+  podSelector:
+    matchLabels:
+      app: database
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: backend         # only from backend
+    ports:
+    - port: 5432

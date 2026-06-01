@@ -1,0 +1,15 @@
+# values for helm
+promtail:
+  config:
+    snippets:
+      pipelineStages:
+      - docker: {}             # parse docker log format
+      - match:
+          selector: '{app="my-app"}'
+          stages:
+          - json:
+              expressions:
+                level: level
+                message: msg
+          - labels:
+              level:           # add level as label

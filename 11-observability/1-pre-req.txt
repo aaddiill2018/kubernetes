@@ -1,0 +1,292 @@
+Observability = knowing what is happening inside your cluster
+
+3 Pillars:
+Metrics  → numbers over time  (CPU, memory, request count)
+Logs     → text events        (errors, info, debug messages)
+Traces   → request journey    (how request flows through services)
+
+Metrics  → Prometheus (collect) + Grafana (visualize)
+Logs     → Fluentd/Promtail (collect) + Loki (store) + Grafana (view)
+Traces   → Jaeger / Tempo
+Alerts   → Alertmanager
+
+Prometheus: 
+Prometheus → scrapes metrics from pods/nodes every few seconds
+             stores as time series data
+             allows querying with PromQL
+
+Grafana:
+Grafana → connects to Prometheus
+          shows beautiful dashboards
+          creates alerts
+
+Install Prometheus + Grafana (easiest way — kube-prometheus-stack)
+
+# add helm repo
+helm repo add prometheus-community \
+  https://prometheus-community.github.io/helm-charts
+helm repo update
+
+# install full stack (Prometheus + Grafana + Alertmanager)
+helm install monitoring prometheus-community/kube-prometheus-stack \
+  --namespace monitoring \
+  --create-namespace
+
+# verify all pods running
+kubectl get pods -n monitoring
+
+
+This installs:
+prometheus-operator        → manages Prometheus
+prometheus                 → metrics collection
+alertmanager               → handles alerts
+grafana                    → dashboards
+node-exporter              → node metrics
+kube-state-metrics         → K8s object metrics
+
+Access Grafana
+bash# port forward grafana
+kubectl port-forward svc/monitoring-grafana \
+  -n monitoring 3000:80
+
+# get default password
+kubectl get secret monitoring-grafana \
+  -n monitoring \
+  -o jsonpath="{.data.admin-password}" | base64 --decode
+Open http://localhost:3000
+username: admin
+password: (from above command)
+
+Access Prometheus
+bashkubectl port-forward svc/monitoring-kube-prometheus-prometheus \
+  -n monitoring 9090:9090
+
+
+How Prometheus Scrapes Metrics
+Pod exposes /metrics endpoint
+     ↓
+Prometheus scrapes it every 15s
+     ↓
+Stores as time series
+     ↓
+Grafana queries and displays
+
+PromQL (Prometheus Query Language)
+# CPU usage per pod
+rate(container_cpu_usage_seconds_total[5m])
+
+# Memory usage
+container_memory_usage_bytes
+
+# HTTP request rate
+rate(http_requests_total[5m])
+
+# Error rate
+rate(http_requests_total{status=~"5.."}[5m])
+
+# Pod restarts
+kube_pod_container_status_restarts_total
+
+# Node CPU usage
+100 - (avg by(instance)(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)
+
+# Available memory
+node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes * 100
+
+What is Alertmanager?
+Alertmanager → receives alerts from Prometheus
+               deduplicates, groups, routes alerts
+               sends to Slack, email, PagerDuty etc
+
+
+Part 3: Logging with Loki + Promtail
+What is Loki?
+Loki     → log aggregation system (like Prometheus but for logs)
+           stores logs efficiently
+           queryable with LogQL
+
+What is Promtail?
+Promtail → agent that runs on every node (DaemonSet)
+           collects logs from pods
+           ships logs to Loki
+
+Install Loki Stack
+bash# add grafana helm repo
+helm repo add grafana https://grafana.github.io/helm-charts
+helm repo update
+
+# install Loki + Promtail
+helm install loki grafana/loki-stack \
+  --namespace monitoring \
+  --set promtail.enabled=true \
+  --set loki.enabled=true \
+  --set loki.image.tag=2.9.0
+
+Add Loki as Grafana Data Source
+bash# port forward grafana if not already
+kubectl port-forward svc/monitoring-grafana \
+  -n monitoring 3000:80
+In Grafana:
+Configuration → Data Sources → Add → Loki
+URL: http://loki:3100. or http://loki.monitoring.svc.cluster.local:3100
+Save & Test
+
+Query Logs with LogQL
+bash# all logs from a pod
+{pod="my-app-xyz"}
+
+# logs from a namespace
+{namespace="default"}
+
+# logs from app label
+{app="my-app"}
+
+# filter by text
+{app="my-app"} |= "error"
+
+# filter out text
+{app="my-app"} != "health check"
+
+# regex filter
+{app="my-app"} |~ "error|warn"
+
+# parse and filter JSON logs
+{app="my-app"} | json | level="error"
+
+# count error rate
+rate({app="my-app"} |= "error" [5m])
+
+What is Tracing?
+Tracing → follows a request through multiple services
+          shows where time is spent
+          finds bottlenecks
+
+User request → frontend (10ms)
+                  → backend (50ms)
+                      → database (200ms) ← bottleneck!
+                  → cache (5ms)
+
+
+Install Jaeger
+bash# add jaeger repo
+helm repo add jaegertracing https://jaegertracing.github.io/helm-charts
+helm repo update
+
+# install jaeger (all-in-one for dev)
+helm install jaeger jaegertracing/jaeger \
+  --namespace monitoring \
+  --set allInOne.enabled=true \
+  --set collector.enabled=false \
+  --set query.enabled=false \
+  --set agent.enabled=false
+
+Access Jaeger UI
+bashkubectl port-forward svc/jaeger-query \
+  -n monitoring 16686:16686
+Open http://localhost:16686
+
+Instrument your app (Node.js example)
+javascriptconst { initTracer } = require('jaeger-client');
+
+const config = {
+  serviceName: 'my-app',
+  sampler: { type: 'const', param: 1 },
+  reporter: {
+    collectorEndpoint: 'http://jaeger-collector:14268/api/traces'
+  }
+};
+
+const tracer = initTracer(config);
+
+// create span
+const span = tracer.startSpan('http_request');
+span.setTag('http.url', '/api/users');
+// ... do work
+span.finish();
+
+
+Part 5: Full Observability Stack on Kind
+Install everything in order
+bash# 1. metrics + grafana + alertmanager
+helm repo add prometheus-community \
+  https://prometheus-community.github.io/helm-charts
+helm install monitoring \
+  prometheus-community/kube-prometheus-stack \
+  -n monitoring --create-namespace
+
+# 2. loki + promtail
+helm repo add grafana https://grafana.github.io/helm-charts
+helm install loki grafana/loki-stack \
+  -n monitoring \
+  --set promtail.enabled=true
+
+# 3. verify everything
+kubectl get pods -n monitoring
+
+Access all UIs
+bash# Grafana (metrics + logs)
+kubectl port-forward svc/monitoring-grafana \
+  -n monitoring 3000:80
+
+# Prometheus
+kubectl port-forward \
+  svc/monitoring-kube-prometheus-prometheus \
+  -n monitoring 9090:9090
+
+# Alertmanager
+kubectl port-forward \
+  svc/monitoring-kube-prometheus-alertmanager \
+  -n monitoring 9093:9093
+
+Part 6: Useful kubectl for Observability
+bash# pod resource usage (needs metrics server)
+kubectl top pods
+kubectl top pods -n monitoring
+kubectl top nodes
+
+# pod logs
+kubectl logs my-pod
+kubectl logs my-pod --previous     # crashed container
+kubectl logs my-pod -f             # follow
+kubectl logs my-pod --tail=100
+
+# all pods logs with label
+kubectl logs -l app=my-app --all-containers
+
+# events (great for debugging)
+kubectl get events
+kubectl get events --sort-by='.lastTimestamp'
+kubectl get events -n monitoring
+
+# describe (shows events + config)
+kubectl describe pod my-pod
+kubectl describe node worker-1
+
+# pod status conditions
+kubectl get pod my-pod -o jsonpath='{.status.conditions}'
+
+Part 7: Grafana Dashboards
+Import pre-built dashboards
+Grafana → Dashboards → Import → Enter ID
+
+Popular dashboard IDs:
+315   → Kubernetes cluster monitoring
+6417  → Kubernetes pods
+1860  → Node exporter full
+13639 → Logs (Loki)
+Key metrics to monitor
+Cluster level:
+- Node CPU/Memory usage
+- Pod count per node
+- PVC usage
+
+App level:
+- HTTP request rate
+- Error rate (5xx)
+- Response time (p99)
+- Pod restart count
+
+Infrastructure:
+- Network in/out
+- Disk read/write
+- DNS lookup time

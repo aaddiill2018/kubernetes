@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: alertmanager-monitoring-kube-prometheus-alertmanager
+  namespace: monitoring
+stringData:
+  alertmanager.yaml: |
+    global:
+      slack_api_url: 'https://hooks.slack.com/services/xxx'
+
+    route:
+      group_by: ['alertname', 'pod']
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 12h
+      receiver: slack-notifications
+      routes:
+      - match:
+          severity: critical
+        receiver: slack-critical
+
+    receivers:
+    - name: slack-notifications
+      slack_configs:
+      - channel: '#k8s-alerts'
+        title: '{{ .GroupLabels.alertname }}'
+        text: '{{ range .Alerts }}{{ .Annotations.description }}{{ end }}'
+
+    - name: slack-critical
+      slack_configs:
+      - channel: '#k8s-critical'
+        title: '🔥 CRITICAL: {{ .GroupLabels.alertname }}'
+        text: '{{ range .Alerts }}{{ .Annotations.description }}{{ end }}'

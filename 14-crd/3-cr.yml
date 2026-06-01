@@ -1,0 +1,19 @@
+apiVersion: mycompany.com/v1
+kind: Database
+metadata:
+  name: my-postgres
+  namespace: default
+spec:
+  engine: postgres
+  version: "14"
+  replicas: 3
+  storage: "10Gi"
+
+
+#   kubectl apply -f my-postgres.yml
+
+# # use it like any K8s resource!
+# kubectl get databases
+# kubectl get db                     # short name
+# kubectl describe database my-postgres
+# kubectl delete database my-postgres

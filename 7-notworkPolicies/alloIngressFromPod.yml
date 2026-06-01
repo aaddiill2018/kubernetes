@@ -1,0 +1,19 @@
+#frontend  ──▶  backend ✅
+#database  ──▶  backend ❌
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-from-frontend
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: backend             # policy applies to backend pod
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: frontend        # only allow from frontend pod

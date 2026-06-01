@@ -1,0 +1,20 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: app-role
+  namespace: default
+rules:
+- apiGroups: [""]            #pods, services, secrets, configmaps
+  resources: ["pods", "services", "endpoints"]
+  verbs: ["get", "list", "watch"]         # * for all actions
+
+- apiGroups: ["apps"]                   #deployments, replicasets, daemonsets
+  resources: ["deployments"]
+  verbs: ["get", "list", "watch", "create", "update"]
+
+- apiGroups: ["batch"]              #jobs, cronjobs
+  resources: ["jobs"]
+  verbs: ["get"]            # only get, not list (security!)
+
+
+# apiGourps:   "networking.k8s.io" -->  ingress  and.  "*"-->All groups

@@ -1,0 +1,27 @@
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: my-app-vpa
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: my-app
+  updatePolicy:
+    updateMode: "InPlaceOrRecreate"         # automatically update resources
+  resourcePolicy:
+    containerPolicies:
+    - containerName: my-app
+      minAllowed:
+        cpu: "100m"            # never go below this
+        memory: "200Mi"
+      maxAllowed:
+        cpu: "2"               # never go above this
+        memory: "2Gi"
+      controlledResources:
+      - cpu
+      - memory
+
+
+
+

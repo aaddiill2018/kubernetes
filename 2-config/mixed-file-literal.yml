@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mixed-config
+data:
+  APP_ENV: production        # simple key
+  APP_PORT: "8080"
+  APP_NAME: myapp
+  
+  config.yml: |              # file content
+    server:
+      port: 8080
+      host: localhost

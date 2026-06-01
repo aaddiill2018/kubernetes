@@ -1,0 +1,54 @@
+#Failing livenessProbe → container restart
+#Use for: deadlocks, frozen apps, infinite loops
+
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: liveness-http
+spec:
+  containers:
+  - name: myapp
+    image: coolgourav147/nginx-custom
+    ports:
+    - containerPort: 80
+    livenessProbe:
+      httpGet:
+        path: /health          # endpoint to hit
+        port: 80
+        httpHeaders:           # optional custom headers
+        - name: Custom-Header
+          value: Awesome
+      initialDelaySeconds: 10  # wait 10s before first check
+      periodSeconds: 5         # check every 5s
+      timeoutSeconds: 2        # timeout after 2s
+      failureThreshold: 3      # restart after 3 failures
+      successThreshold: 1      # 1 success = healthy
+
+
+# tcpSocket Liveness
+
+#     livenessProbe:
+#       tcpSocket:
+#         port: 8080             # try to open TCP connection
+#       initialDelaySeconds: 10
+#       periodSeconds: 5
+
+# exec Liveness
+
+# livenessProbe:
+#       exec:
+#         command:
+#         - cat
+#         - /tmp/healthy         # file must exist
+#       initialDelaySeconds: 5
+#       periodSeconds: 5
+
+# gRPC Liveness
+
+# livenessProbe:
+#       grpc:
+#         port: 2379
+#         service: liveness      # gRPC service name
+#       initialDelaySeconds: 10
+#       periodSeconds: 5

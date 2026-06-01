@@ -1,0 +1,40 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: databases.mycompany.com    # plural.group
+spec:
+  group: mycompany.com             # API group
+  versions:
+  - name: v1
+    served: true                   # this version is active
+    storage: true                  # stored in etcd
+    schema:
+      openAPIV3Schema:
+        type: object
+        properties:
+          spec:
+            type: object
+            properties:
+              engine:
+                type: string       # mysql, postgres, mongo
+              version:
+                type: string       # "8.0", "14", etc
+              replicas:
+                type: integer
+              storage:
+                type: string       # "10Gi", "50Gi"
+  scope: Namespaced                # Namespaced or Cluster
+  names:
+    plural: databases              # kubectl get databases
+    singular: database             # kubectl get database
+    kind: Database                 # in yaml: kind: Database
+    shortNames:
+    - db                           # kubectl get db
+
+
+
+# kubectl apply -f database-crd.yml
+
+# # verify CRD registered
+# kubectl get crd
+# kubectl get crd databases.mycompany.com

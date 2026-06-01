@@ -1,0 +1,14 @@
+#Force pod onto specific node — bypasses scheduler completely.
+
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: node-name
+spec:
+  nodeName: local-k8s-ingress-worker           # always run on this node
+  containers:
+  - name: myapp
+    image: nginx
+
+    # Not recommended for production — if node is down, pod stays pending

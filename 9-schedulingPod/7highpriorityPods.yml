@@ -1,0 +1,26 @@
+# High priority pods can evict lower priority pods.
+# Node is full of low-priority pods
+# High-priority pod created
+# → low-priority pod evicted
+# → high-priority pod scheduled ✅
+
+# create priority class
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: high-priority
+value: 1000000                 # higher = more priority
+globalDefault: false
+description: "High priority pods"
+
+---
+# use in pod
+apiVersion: v1
+kind: Pod
+metadata:
+  name: important-pod
+spec:
+  priorityClassName: high-priority
+  containers:
+  - name: myapp
+    image: nginx

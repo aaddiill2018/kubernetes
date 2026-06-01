@@ -1,0 +1,20 @@
+metadata:
+  annotations:
+    # rewrite URL before forwarding
+    nginx.ingress.kubernetes.io/rewrite-target: /
+
+    # redirect HTTP to HTTPS
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+
+    # rate limiting
+    nginx.ingress.kubernetes.io/limit-rps: "10"
+
+    # max body size (file uploads)
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+
+    # timeouts
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "60"
+
+    # enable CORS
+    nginx.ingress.kubernetes.io/enable-cors: "true"

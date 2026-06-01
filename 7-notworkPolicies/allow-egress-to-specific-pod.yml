@@ -1,0 +1,48 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-to-database
+spec:
+  podSelector:
+    matchLabels:
+      app: backend             # applies to backend
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: database        # backend can only talk to database
+    ports:
+    - protocol: TCP
+      port: 5432               # only on postgres port
+
+#backend ──▶ database:5432 ✅
+#backend ──▶ frontend      ❌
+#backend ──▶ internet      ❌
+
+
+
+#⚠️ If you block all egress, always allow DNS or pods can't resolve names!
+
+
+egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+    ports:
+    - protocol: UDP
+      port: 53                 # DNS
+    - protocol: TCP
+      port: 53
+
+
+#Allow egress to external IP
+
+egress:
+  - to:
+    - ipBlock:
+        cidr: 0.0.0.0/0        # allow all internet
+        except:
+        - 10.0.0.0/8           # except internal network

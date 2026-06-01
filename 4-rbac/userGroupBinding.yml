@@ -1,0 +1,16 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: users-group-rolebinding
+  namespace: default
+subjects:
+- kind: User
+  name: john@example.com
+  apiGroup: rbac.authorization.k8s.io
+- kind: Group
+  name: developers
+  apiGroup: rbac.authorization.k8s.io
+roleRef:                          # WHAT
+  kind: Role
+  name: app-role               # role name
+  apiGroup: rbac.authorization.k8s.io

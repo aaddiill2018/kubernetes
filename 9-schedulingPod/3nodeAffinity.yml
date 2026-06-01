@@ -1,0 +1,88 @@
+# Like nodeSelector but more powerful — supports operators and soft rules.
+# Types:
+# requiredDuringSchedulingIgnoredDuringExecution  → HARD rule (must match)
+# preferredDuringSchedulingIgnoredDuringExecution → SOFT rule (try to match)
+
+
+#Hard Rule (required)
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: affinity-pod-hard
+spec:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: disktype
+            operator: In
+            values:
+            - ssd
+            - nvme                # ssd OR nvme
+  containers:
+  - name: myapp
+    image: nginx
+
+---
+
+#Soft Rule (preferred)
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: affinity-pod-soft
+spec:
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 80               # higher weight = more preferred
+        preference:
+          matchExpressions:
+          - key: disktype
+            operator: In
+            values:
+            - ssd
+      - weight: 20
+        preference:
+          matchExpressions:
+          - key: region
+            operator: In
+            values:
+            - us-east-1
+  containers:
+  - name: myapp
+    image: nginx
+
+# ---
+
+# Hard + Soft together
+
+# spec:
+#   affinity:
+#     nodeAffinity:
+#       requiredDuringSchedulingIgnoredDuringExecution:
+#         nodeSelectorTerms:
+#         - matchExpressions:
+#           - key: kubernetes.io/os
+#             operator: In
+#             values:
+#             - linux              # MUST be linux
+#       preferredDuringSchedulingIgnoredDuringExecution:
+#       - weight: 100
+#         preference:
+#           matchExpressions:
+#           - key: disktype
+#             operator: In
+#             values:
+#             - ssd                # PREFER ssd but not required
+
+# Operators reference
+# Operator        Meaning
+# In             value in list
+# NotIn          value not in list
+# Exists         key exists
+# DoesNotExist   key does not exist
+# Gt             greater than
+# Lt             less than

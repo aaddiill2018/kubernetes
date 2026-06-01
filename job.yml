@@ -1,0 +1,49 @@
+
+#Runs a pod until completion — not forever like Deployment. Pod restarts if it fails until job succeeds.
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: my-job
+spec:
+  template:
+    spec:
+      containers:
+      - name: my-job
+        image: busybox
+        command: ["echo", "Hello from job!"]
+      restartPolicy: Never      # Never or OnFailure
+
+---
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: retry-job
+spec:
+  activeDeadlineSeconds: 100   # kill job after 100 seconds
+  backoffLimit: 4              # retry 4 times before marking failed
+  template:
+    spec:
+      containers:
+      - name: my-job
+        image: busybox
+        command: ["sh", "-c", "exit 1"]   # always fails
+      restartPolicy: OnFailure
+
+---
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: parallel-job
+spec:
+  completions: 6               # need 6 successful completions
+  parallelism: 2               # run 2 pods at a time
+  template:
+    spec:
+      containers:
+      - name: worker
+        image: busybox
+        command: ["echo", "processing"]
+      restartPolicy: Never

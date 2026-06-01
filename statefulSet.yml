@@ -1,0 +1,58 @@
+
+#Like a Deployment but for stateful applications that need:
+
+#Stable, unique pod names
+#Stable network identity
+#Ordered deployment/scaling
+#Persistent storage per pod
+
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql
+spec:
+  serviceName: mysql-headless    # required headless service
+  replicas: 3
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+      - name: mysql
+        image: mysql:8.0
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          value: StrongPass123
+          # valueFrom:
+          #   secretKeyRef:
+          #     name: mysql-secret
+          #     key: password
+        ports:
+        - containerPort: 3306
+        volumeMounts:
+        - name: mysql-data
+          mountPath: /var/lib/mysql
+  volumeClaimTemplates:          # PVC created per pod!
+  - metadata:
+      name: mysql-data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources:
+        requests:
+          storage: 1Gi
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-headless
+spec:
+  clusterIP: None              # headless = no cluster IP!
+  selector:
+    app: mysql
+  ports:
+  - port: 3306

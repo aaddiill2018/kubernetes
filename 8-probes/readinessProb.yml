@@ -1,0 +1,52 @@
+# Checks if app is ready to serve traffic. If it fails → pod removed from Service endpoints (no traffic), but NOT restarted.
+# Failing readinessProbe → removed from service endpoints
+# Use for: app still loading, waiting for DB, warming up cache
+# Service  ──▶  pod-1 (ready ✅)
+#          ──▶  pod-2 (ready ✅)
+#          ✗──  pod-3 (not ready ❌, readiness failing)
+
+
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: readiness-http
+spec:
+  containers:
+  - name: myapp
+    image: coolgourav147/nginx-custom
+    ports:
+    - containerPort: 80
+    readinessProbe:
+      httpGet:
+        path: /health          # endpoint to hit
+        port: 80
+        httpHeaders:           # optional custom headers
+        - name: Custom-Header
+          value: Awesome
+      initialDelaySeconds: 10  # wait 10s before first check
+      periodSeconds: 5         # check every 5s
+      timeoutSeconds: 2        # timeout after 2s
+      failureThreshold: 3      # restart after 3 failures
+      successThreshold: 1      # 1 success = healthy
+
+
+# exec Readiness
+
+# readinessProbe:
+#       exec:
+#         command:
+#         - sh
+#         - -c
+#         - "pg_isready -U postgres"   # check if DB is ready
+#       initialDelaySeconds: 5
+#       periodSeconds: 5
+
+
+# tcpSocket Readiness
+
+# readinessProbe:
+#       tcpSocket:
+#         port: 3306             # mysql port
+#       initialDelaySeconds: 10
+      # periodSeconds: 5

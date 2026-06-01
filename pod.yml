@@ -1,0 +1,46 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod
+  labels:
+    app.kubernetes.io/name: myapp
+    env: prodo
+spec:
+  initContainers:
+  - name: initcont
+    image: coolgourav147/nginx-custom
+    args: ["sleep", "30"]
+
+  containers:
+  - name: myapp
+    image: coolgourav147/nginx-custom
+    env:
+    - name: myname
+      value: Adil
+    - name: city
+      value: chd
+    - name: APP_ENV
+      valueFrom:              # inject only one env
+        configMapKeyRef:
+          key: APP_ENV
+          name: literal
+    envFrom:                    # Inject full CM
+    - configMapRef:
+        name: file-config
+    volumeMounts:
+    - name: config-volume
+      mountPath: /etc/config
+
+
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "250m"
+      limits:
+        memory: "128Mi"
+        cpu: "500m"
+
+  volumes:
+  - name: config-volume
+    configMap: 
+      name: mixed-config

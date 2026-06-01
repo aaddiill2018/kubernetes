@@ -1,0 +1,49 @@
+# Without spread:
+# zone-a: pod pod pod pod pod
+# zone-b: (empty)
+
+# With spread:
+# zone-a: pod pod pod
+# zone-b: pod pod
+
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      app: my-app
+  template:
+    metadata:
+      labels:
+        app: my-app
+    spec:
+      topologySpreadConstraints:
+      - maxSkew: 1                          # max difference between zones
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: DoNotSchedule    # or ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app: my-app
+      containers:
+      - name: myapp
+        image: nginx
+
+# Multiple topology constraints
+
+# topologySpreadConstraints:
+#       - maxSkew: 1
+#         topologyKey: topology.kubernetes.io/zone   # spread across zones
+#         whenUnsatisfiable: DoNotSchedule
+#         labelSelector:
+#           matchLabels:
+#             app: my-app
+#       - maxSkew: 1
+#         topologyKey: kubernetes.io/hostname        # spread across nodes
+#         whenUnsatisfiable: ScheduleAnyway
+#         labelSelector:
+#           matchLabels:
+#             app: my-app

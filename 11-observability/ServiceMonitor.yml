@@ -1,0 +1,16 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: my-app-monitor
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app: my-app              # matches service label
+  endpoints:
+  - port: http                 # port name in service
+    path: /metrics
+    interval: 15s              # scrape every 15s
+  namespaceSelector:
+    matchNames:
+    - default

@@ -1,0 +1,51 @@
+# Pod Affinity      → run NEAR certain pods (same node/zone)
+# Pod Anti-Affinity → run AWAY from certain pods (different node/zone)
+
+# run my pod on same node as pods with app=cache
+spec:
+  affinity:
+    podAffinity:     #Pod affinity
+      requiredDuringSchedulingIgnoredDuringExecution:
+      - labelSelector:
+          matchExpressions:
+          - key: app
+            operator: In
+            values:
+            - cache
+        topologyKey: kubernetes.io/hostname   # same node
+# cache pod on worker-1 → my pod also goes to worker-1 ✅
+
+# don't run on same node as other pods with app=myapp
+spec:
+  affinity:
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+      - labelSelector:
+          matchExpressions:
+          - key: app
+            operator: In
+            values:
+            - myapp
+        topologyKey: kubernetes.io/hostname   # different node
+# myapp on worker-1 → new myapp pod goes to worker-2 ✅
+#                   → never two myapp pods on same node ✅
+
+
+#Soft Anti-Affinity (prefer spread)
+spec:
+  affinity:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+            - key: app
+              operator: In
+              values:
+              - myapp
+          topologyKey: kubernetes.io/hostname
+
+# kubernetes.io/hostname          → same/different NODE
+# topology.kubernetes.io/zone     → same/different ZONE
+# topology.kubernetes.io/region   → same/different REGION

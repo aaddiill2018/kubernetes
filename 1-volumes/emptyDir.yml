@@ -1,0 +1,24 @@
+
+#Temporary storage, shared between containers in same pod. Deleted when pod dies.
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: emptydir-pod
+spec:
+  containers:
+  - name: container1
+    image: nginx
+    volumeMounts:
+    - name: shared-vol
+      mountPath: /data
+
+  - name: container2
+    image: nginx
+    volumeMounts:
+    - name: shared-vol
+      mountPath: /data        # same volume, shared!
+
+  volumes:
+  - name: shared-vol
+    emptyDir: {}
